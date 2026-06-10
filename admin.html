@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAMERANADEV – Dashboard Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="firebase/firebase-config.js"></script>
+</head>
+<body data-page="admin">
+
+<!-- SIDEBAR -->
+<aside class="adm-sidebar" id="adm-sidebar">
+  <div class="adm-logo">
+    <div>
+      <div class="adm-logo-text">CAMERANADEV</div>
+      <div class="adm-logo-sub">Dashboard Admin</div>
+    </div>
+  </div>
+
+  <nav class="adm-nav">
+    <div class="adm-section-sep">Principal</div>
+    <a href="#" class="active" onclick="showSection('dashboard')">
+      <span class="adm-nav-icon">📊</span> Vue d'ensemble
+    </a>
+    <a href="#" onclick="showSection('users')">
+      <span class="adm-nav-icon">👥</span> Utilisateurs
+    </a>
+    <a href="#" onclick="showSection('premium')">
+      <span class="adm-nav-icon">⭐</span> Premium
+    </a>
+    <a href="#" onclick="showSection('contacts')">
+      <span class="adm-nav-icon">📬</span> Messages
+    </a>
+
+    <div class="adm-section-sep">Site</div>
+    <a href="index.html" target="_blank">
+      <span class="adm-nav-icon">🌐</span> Voir le site
+    </a>
+    <a href="#" onclick="showSection('adsense')">
+      <span class="adm-nav-icon">💰</span> Revenus / AdSense
+    </a>
+    <a href="#" onclick="showSection('analytics')">
+      <span class="adm-nav-icon">📈</span> Analytics
+    </a>
+
+    <div class="adm-section-sep">Système</div>
+    <a href="#" onclick="showSection('settings')">
+      <span class="adm-nav-icon">⚙️</span> Paramètres
+    </a>
+    <a href="#" onclick="CAMERANADEV.logout()">
+      <span class="adm-nav-icon">🚪</span> Déconnexion
+    </a>
+  </nav>
+
+  <div class="adm-footer">
+    CAMERANADEV Admin v1.0<br>
+    <small id="adm-user-email">Chargement…</small>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="adm-main">
+  <!-- Top Bar -->
+  <header class="adm-topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="adm-topbar-btn" onclick="CAMERANADEV.admin.toggleSidebar()" style="display:none" id="sidebar-toggle">☰</button>
+      <div class="adm-topbar-title" id="page-title">Vue d'ensemble</div>
+    </div>
+    <div class="adm-topbar-actions">
+      <button class="adm-topbar-btn" onclick="CAMERANADEV.admin.loadStats()">🔄 Actualiser</button>
+      <button class="adm-topbar-btn" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <div class="adm-content">
+
+    <!-- ── STATS ── -->
+    <div class="adm-stats-grid">
+      <div class="adm-stat-card" style="--stat-color:#F4811F">
+        <div class="adm-stat-icon">👥</div>
+        <div class="adm-stat-value" id="stat-total-users">…</div>
+        <div class="adm-stat-label">Utilisateurs total</div>
+        <div class="adm-stat-change">↑ +12 cette semaine</div>
+      </div>
+      <div class="adm-stat-card" style="--stat-color:#FFB300">
+        <div class="adm-stat-icon">⭐</div>
+        <div class="adm-stat-value" id="stat-premium-users">…</div>
+        <div class="adm-stat-label">Membres Premium</div>
+        <div class="adm-stat-change">↑ +3 ce mois</div>
+      </div>
+      <div class="adm-stat-card" style="--stat-color:#1E88E5">
+        <div class="adm-stat-icon">🆓</div>
+        <div class="adm-stat-value" id="stat-free-users">…</div>
+        <div class="adm-stat-label">Membres Free</div>
+        <div class="adm-stat-change">↑ +9 cette semaine</div>
+      </div>
+      <div class="adm-stat-card" style="--stat-color:#00C896">
+        <div class="adm-stat-icon">💰</div>
+        <div class="adm-stat-value" id="stat-revenue">…</div>
+        <div class="adm-stat-label">Revenus estimés</div>
+        <div class="adm-stat-change">↑ +15 000 FCFA</div>
+      </div>
+    </div>
+
+    <!-- ── 2 COLONNES ── -->
+    <div class="adm-two-cols">
+
+      <!-- Graphique revenus -->
+      <div class="adm-panel">
+        <div class="adm-panel-header">
+          <div class="adm-panel-title">📈 Revenus mensuels (FCFA)</div>
+        </div>
+        <div class="adm-panel-body">
+          <div class="chart-placeholder" id="revenue-chart" style="align-items:flex-end">
+            <!-- Rendu par admin.js → renderBarChart() -->
+            <div style="color:rgba(240,237,232,.3);font-size:.8rem;width:100%;text-align:center">
+              Chargement du graphique…
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activité récente -->
+      <div class="adm-panel">
+        <div class="adm-panel-header">
+          <div class="adm-panel-title">🕐 Activité récente</div>
+        </div>
+        <div class="adm-panel-body" style="padding:0">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Plan</th>
+                <th>Inscrit le</th>
+                <th>Dernière connexion</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="activity-table-body">
+              <tr><td colspan="5" style="text-align:center;color:var(--adm-text3);padding:24px">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MESSAGES CONTACT ── -->
+    <div class="adm-panel">
+      <div class="adm-panel-header">
+        <div class="adm-panel-title">📬 Derniers messages de contact</div>
+        <button class="adm-topbar-btn" onclick="loadContacts()">Voir tout</button>
+      </div>
+      <div class="adm-panel-body" style="padding:0">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Nom</th><th>Email</th><th>Projet</th><th>Date</th><th>Statut</th>
+            </tr>
+          </thead>
+          <tbody id="contacts-table-body">
+            <tr><td colspan="5" style="text-align:center;color:var(--adm-text3);padding:24px">Chargement…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ACTIONS RAPIDES ── -->
+    <div class="adm-panel">
+      <div class="adm-panel-header">
+        <div class="adm-panel-title">⚡ Actions rapides</div>
+      </div>
+      <div class="adm-panel-body" style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="adm-topbar-btn" onclick="sendNewsletter()">📧 Newsletter</button>
+        <button class="adm-topbar-btn" onclick="clearCache()">🗑 Vider le cache</button>
+        <button class="adm-topbar-btn" onclick="backupDB()">💾 Backup Firestore</button>
+        <button class="adm-topbar-btn" onclick="window.open('index.html','_blank')">👁 Prévisualiser le site</button>
+        <button class="adm-topbar-btn" style="color:var(--adm-red);border-color:var(--adm-red)" onclick="maintenanceMode()">⚠ Mode maintenance</button>
+      </div>
+    </div>
+
+  </div><!-- /adm-content -->
+</main>
+
+<!-- SCRIPTS -->
+<script src="js/auth.js"></script>
+<script src="js/premium.js"></script>
+<script src="js/admin.js"></script>
+
+<script>
+// Affichage de l'email admin
+document.addEventListener('DOMContentLoaded', () => {
+  const emailEl = document.getElementById('adm-user-email');
+  firebase.auth().onAuthStateChanged(user => {
+    if (user && emailEl) emailEl.textContent = user.email;
+  });
+});
+
+// Navigation sections
+function showSection(section) {
+  document.getElementById('page-title').textContent = {
+    dashboard: 'Vue d\'ensemble',
+    users:     'Gestion des utilisateurs',
+    premium:   'Membres Premium',
+    contacts:  'Messages de contact',
+    adsense:   'Revenus & AdSense',
+    analytics: 'Analytics',
+    settings:  'Paramètres',
+  }[section] || section;
+}
+
+// Chargement des messages contact
+async function loadContacts() {
+  if (!firebase?.firestore) return;
+  const snap = await firebase.firestore().collection('contacts')
+    .orderBy('createdAt','desc').limit(10).get();
+  const tbody = document.getElementById('contacts-table-body');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  if (snap.empty) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px">Aucun message</td></tr>';
+    return;
+  }
+  snap.forEach(doc => {
+    const d = doc.data();
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${d.firstName || ''} ${d.lastName || ''}</td>
+      <td>${d.email || '—'}</td>
+      <td>${d.projectType || '—'}</td>
+      <td>${d.createdAt ? new Date(d.createdAt.toDate()).toLocaleDateString('fr-FR') : '—'}</td>
+      <td><span class="badge ${d.read ? 'badge-active' : 'badge-premium'}">${d.read ? 'Lu' : 'Nouveau'}</span></td>`;
+    tbody.appendChild(row);
+  });
+}
+
+// Placeholders pour les actions
+function sendNewsletter()  { alert('[TODO] Intégrer Mailchimp/SendGrid') }
+function clearCache()      { alert('[TODO] Implémenter cache clear') }
+function backupDB()        { alert('[TODO] Export Firestore via Admin SDK') }
+function maintenanceMode() { alert('[TODO] Activer/désactiver la page de maintenance') }
+function exportCSV()       { alert('[TODO] Générer export CSV des utilisateurs') }
+
+// Init
+document.addEventListener('DOMContentLoaded', loadContacts);
+</script>
+
+</body>
+</html>

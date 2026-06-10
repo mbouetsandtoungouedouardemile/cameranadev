@@ -1,0 +1,94 @@
+/* ============================================================
+   CAMERANADEV – responsive.css
+   Media queries pour mobile, tablette et desktop
+   ============================================================ */
+
+/* ── TABLETTE (≤ 1024px) ── */
+@media (max-width: 1024px) {
+  .about-wrap { grid-template-columns: 1fr }
+  .prod-item.odd,
+  .prod-item.even { grid-template-columns: 1fr }
+  .prod-item.even .prod-visual,
+  .prod-item.even .prod-info { order: unset }
+  .services-grid { grid-template-columns: 1fr 1fr }
+  .contact-wrap { grid-template-columns: 1fr }
+  .footer-top { grid-template-columns: 1fr 1fr }
+  .hero-logo-wrap { display: none }
+}
+
+/* ── MOBILE (≤ 768px) ── */
+@media (max-width: 768px) {
+  /* Navbar */
+  .nav-links, .btn-nav { display: none }
+  .nav-burger { display: flex }
+
+  /* Services */
+  .services-grid { grid-template-columns: 1fr }
+
+  /* Hero */
+  .hero-stats { gap: 20px }
+  .hero-content { max-width: 100% }
+  #hero { padding: 100px 5vw 140px }
+
+  /* Products */
+  .prod-ctas { flex-direction: column }
+  .btn-store { width: 100%; justify-content: center }
+
+  /* Footer */
+  .footer-top { grid-template-columns: 1fr }
+  .footer-bottom { flex-direction: column; gap: 14px }
+
+  /* About */
+  .values-grid { grid-template-columns: 1fr }
+
+  /* Contact form */
+  .form-row { grid-template-columns: 1fr }
+  .contact-form { padding: 28px 20px }
+
+  /* Controls bar */
+  #controls-bar { gap: 6px; padding: 5px 8px }
+  .ctrl-btn { font-size: .65rem; padding: 4px 8px }
+
+  /* Cursor off on mobile */
+  body { cursor: auto !important }
+  #cursor, #cursor-ring { display: none }
+
+  /* Cookie banner */
+  #cookieBanner { flex-direction: column; align-items: flex-start }
+  .cookie-actions { width: 100%; justify-content: flex-end }
+
+  /* Legal modal */
+  .legal-box { max-height: 92vh }
+  .legal-head, .legal-body, .legal-footer { padding: 16px 18px }
+
+  /* Tech ticker */
+  .tech-pill span { font-size: .7rem }
+}
+
+/* ── PETIT MOBILE (≤ 480px) ── */
+@media (max-width: 480px) {
+  .hero-company-name { font-size: clamp(2.5rem, 14vw, 4rem) }
+  .section-title { font-size: clamp(1.8rem, 8vw, 2.5rem) }
+  .hero-stats { flex-wrap: wrap; gap: 16px }
+  .footer-top { grid-template-columns: 1fr }
+  .hero-actions { flex-direction: column }
+  .btn-primary, .btn-outline { width: 100%; text-align: center; display: block }
+  .prod-platforms { flex-wrap: wrap }
+}
+
+/* ── PRINT ── */
+@media print {
+  #controls-bar,
+  #cursor,
+  #cursor-ring,
+  nav,
+  .mobile-menu,
+  #cookieBanner,
+  #legalModal,
+  .ad-wrap,
+  .ad-wrap-mid,
+  .ad-slot,
+  .hero-scroll,
+  .hero-canvas { display: none !important }
+  body { background: #fff; color: #000 }
+}

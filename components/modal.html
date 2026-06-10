@@ -1,0 +1,46 @@
+<!-- ============================================================
+     CAMERANADEV – components/modal.html
+     Modales : légale + cookie banner
+     ============================================================ -->
+
+<!-- Modale légale -->
+<div id="legalModal">
+  <div class="legal-box">
+    <div class="legal-head">
+      <h2 id="legalTitle"></h2>
+      <button class="legal-close" onclick="CAMERANADEV.closeLegal()">✕</button>
+    </div>
+    <div class="legal-body" id="legalBody"></div>
+    <div class="legal-footer">
+      <span class="legal-footer-note">© 2025 CAMERANADEV · Africa · esandtoungou@gmail.com</span>
+    </div>
+  </div>
+</div>
+
+<!-- Cookie banner -->
+<div id="cookieBanner">
+  <p class="cookie-txt" id="cookie-txt">
+    🍪
+    <span
+      data-fr="Ce site utilise des cookies Google AdSense pour des publicités pertinentes. En naviguant, vous acceptez leur utilisation."
+      data-en="This site uses Google AdSense cookies for relevant ads. By browsing, you accept their use.">
+    </span>
+    <a href="#"
+       onclick="CAMERANADEV.openLegal('rgpd');return false;"
+       data-fr="En savoir plus"
+       data-en="Learn more">
+    </a>
+  </p>
+  <div class="cookie-actions">
+    <button class="cookie-btn cookie-refuse"
+            onclick="CAMERANADEV.cookieChoice(false)"
+            data-fr="Refuser"
+            data-en="Decline">
+    </button>
+    <button class="cookie-btn cookie-accept"
+            onclick="CAMERANADEV.cookieChoice(true)"
+            data-fr="Accepter"
+            data-en="Accept">
+    </button>
+  </div>
+</div>
